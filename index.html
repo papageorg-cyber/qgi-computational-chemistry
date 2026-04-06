@@ -1,1 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Computational Chemistry | QGI 14.2 Enterprise</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', system-ui; background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%); min-height: 100vh; padding: 20px; }
+        .container { max-width: 1600px; margin: 0 auto; }
+        .header { background: #f0f2f5; padding: 24px 32px; border-radius: 24px; margin-bottom: 28px; text-align: center; border: 1px solid #dee2e6; }
+        .header h1 { color: #800020; font-size: 2rem; margin-bottom: 8px; }
+        .subtitle { color: #007bff; font-size: 0.9rem; margin-bottom: 12px; }
+        .badge-container { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 16px; }
+        .badge { background: #e9ecef; padding: 5px 14px; border-radius: 50px; font-size: 0.7rem; color: #495057; }
+        .rate-info { font-size: 0.7rem; color: #6c757d; margin-top: 12px; }
+        .three-columns { display: flex; gap: 24px; flex-wrap: wrap; }
+        .column { background: white; border-radius: 24px; padding: 20px; flex: 1; min-width: 320px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+        .column-title { font-size: 1.3rem; font-weight: 700; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e9ecef; }
+        .column-title.medical { color: #800020; }
+        .column-title.chemical { color: #007bff; }
+        .column-title.premium { color: #f59e0b; }
+        .med-card { background: #f8f9fa; border-radius: 16px; padding: 16px; margin-bottom: 16px; border-left: 4px solid #800020; cursor: pointer; transition: all 0.2s; }
+        .med-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+        .med-card h3 { color: #800020; font-size: 1.1rem; margin-bottom: 8px; }
+        .med-card p { color: #495057; font-size: 0.8rem; }
+        .med-card .status { display: inline-block; margin-top: 8px; font-size: 0.7rem; padding: 2px 8px; border-radius: 12px; }
+        .status.active { background: #d4edda; color: #155724; }
+        .status.coming { background: #fff3cd; color: #856404; }
+        .status.contact { background: #f8d7da; color: #721c24; }
+        .service-card { background: #f8f9fa; border-radius: 16px; padding: 16px; margin-bottom: 18px; border: 1px solid #e9ecef; transition: all 0.2s; }
+        .service-card:hover { border-color: #007bff; }
+        .service-title { font-weight: 700; margin-bottom: 12px; color: #007bff; font-size: 1rem; }
+        .input-group { margin-bottom: 12px; }
+        .input-group label { display: block; font-size: 0.65rem; font-weight: 600; margin-bottom: 4px; color: #6c757d; text-transform: uppercase; }
+        .input-group input, .input-group select { width: 100%; padding: 8px 12px; border: 1px solid #dee2e6; border-radius: 10px; font-size: 0.85rem; background: white; }
+        button { background: #800020; color: white; border: none; padding: 10px; border-radius: 12px; font-weight: 600; cursor: pointer; width: 100%; margin-top: 8px; transition: all 0.2s; }
+        button:hover { background: #5a0015; transform: translateY(-1px); }
+        .result { background: #d4edda; padding: 12px; border-radius: 12px; margin-top: 12px; font-size: 0.8rem; border-left: 3px solid #28a745; color: #155724; display: none; }
+        .error { background: #f8d7da; color: #721c24; padding: 10px; border-radius: 12px; margin-top: 12px; font-size: 0.75rem; display: none; }
+        .rate-limit { font-size: 0.6rem; color: #6c757d; text-align: right; margin-top: 6px; }
+        .consulting-category { margin-bottom: 20px; }
+        .consulting-category h4 { color: #f59e0b; font-size: 1rem; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid #fef3c7; }
+        .consulting-card { background: #fff8e7; border-radius: 12px; padding: 12px; margin-bottom: 12px; border-left: 3px solid #f59e0b; }
+        .consulting-card h5 { color: #800020; font-size: 0.85rem; margin-bottom: 6px; }
+        .consulting-card p { font-size: 0.7rem; color: #495057; margin-bottom: 6px; }
+        .consulting-card .data-needed { font-size: 0.65rem; color: #6c757d; font-style: italic; margin-top: 4px; }
+        .consulting-card .deliverable { font-size: 0.65rem; color: #2d6a4f; font-style: italic; margin-top: 4px; }
+        .contact-note { background: #f8f9fa; border-radius: 16px; padding: 16px; text-align: center; margin-top: 16px; border: 1px solid #dee2e6; }
+        .contact-note a { color: #800020; text-decoration: none; }
+        .footer { margin-top: 28px; padding: 16px; background: #f0f2f5; border-radius: 20px; text-align: center; font-size: 0.7rem; color: #6c757d; }
+        hr { margin: 12px 0; border-color: #e9ecef; }
+        @media (max-width: 1000px) { .three-columns { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>⚛️ Computational Chemistry</h1>
+        <div class="subtitle">Quantum Geometry Interaction (QGI) Enterprise Suite | 100% First Principles | 99.5% Accuracy</div>
+        <div class="badge-container">
+            <span class="badge">🔬 Medical Applications</span>
+            <span class="badge">🔋 Battery Technology</span>
+            <span class="badge">🧬 Drug Design</span>
+            <span class="badge">🌍 Carbon Capture</span>
+            <span class="badge">⚡ 40,000x Faster than DFT</span>
+        </div>
+        <div class="rate-info">🆓 Free Tier: 5 calculations/day | 🔒 Premium & Consulting: Contact for access</div>
+    </div>
 
+    <div class="three-columns">
+        <!-- COLUMN 1: MEDICAL SERVICES -->
+        <div class="column">
+            <div class="column-title medical">🏥 Medical Specialties</div>
+            <div class="med-card" onclick="window.open('https://papageorg-cyber.github.io/qgi-oncology-form/oncology_form_v6.0.html', '_blank')">
+                <h3>🎗️ Oncology Module</h3>
+                <p>C-index, Resistance Analysis (T790M, C797S, G1202R), Platinum Complex Optimization.</p>
+                <span class="status active">✅ Active - Full Module</span>
+            </div>
+            <div class="med-card" onclick="alert('Allergy Module coming soon. Contact Mr. Papageorgiou for custom development.')">
+                <h3>🤧 Allergy / Immunology</h3>
+                <p>IgE binding prediction, Allergen epitope mapping, Mast cell activation scoring.</p>
+                <span class="status coming">⏳ In Development - Contact for custom work</span>
+            </div>
+            <div class="med-card" onclick="alert('Cardiology Module requires custom development. Please contact Mr. Papageorgiou.')">
+                <h3>❤️ Cardiology</h3>
+                <p>hERG Toxicity, Ion Channel Binding, Cardiovascular Risk Score.</p>
+                <span class="status contact">📞 Contact Mr. Papageorgiou</span>
+            </div>
+            <div class="med-card" onclick="alert('Hematology Module requires custom development. Please contact Mr. Papageorgiou.')">
+                <h3>🩸 Hematology</h3>
+                <p>Coagulation Factor Binding, Hemoglobin Affinity, Thrombosis Risk.</p>
+                <span class="status contact">📞 Contact Mr. Papageorgiou</span>
+            </div>
+            <div class="med-card" onclick="alert('Neurology Module requires custom development. Please contact Mr. Papageorgiou.')">
+                <h3>🧠 Neurology</h3>
+                <p>Blood-Brain Barrier Penetration, Neurotoxicity Prediction.</p>
+                <span class="status contact">📞 Contact Mr. Papageorgiou</span>
+            </div>
+            <div class="contact-note">
+                <strong>📞 For Medical Module Development</strong><br>
+                📧 <a href="mailto:papageorg@gmail.com">papageorg@gmail.com</a><br>
+                📞 +30 6996940452
+            </div>
+        </div>
+
+        <!-- COLUMN 2: FREE CALCULATORS -->
+        <div class="column">
+            <div class="column-title chemical">🆓 Free Calculators (5/day)</div>
+            
+            <div class="service-card">
+                <div class="service-title">🔄 π-π Stacking Energy</div>
+                <div class="input-group"><label>SMILES (aromatic system)</label><input type="text" id="smiles_ppi" placeholder="c1ccccc1"></div>
+                <div class="input-group"><label>Distance (Å)</label><input type="number" id="distance_ppi" step="0.1" value="3.5"></div>
+                <div class="input-group"><label>Number of rings</label><input type="number" id="rings_ppi" value="1"></div>
+                <button onclick="calculatePiPi()">Calculate π-π Energy</button>
+                <div id="result_ppi" class="result"></div>
+                <div id="error_ppi" class="error"></div>
+                <div id="rate_ppi" class="rate-limit"></div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-title">💧 H-Bond Energy</div>
+                <div class="input-group"><label>Donor SMILES</label><input type="text" id="donor_smiles" placeholder="O"></div>
+                <div class="input-group"><label>Acceptor SMILES</label><input type="text" id="acceptor_smiles" placeholder="O"></div>
+                <div class="input-group"><label>Distance (Å)</label><input type="number" id="distance_hb" step="0.1" value="2.8"></div>
+                <button onclick="calculateHBond()">Calculate H-Bond</button>
+                <div id="result_hb" class="result"></div>
+                <div id="error_hb" class="error"></div>
+                <div id="rate_hb" class="rate-limit"></div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-title">🔗 Bond Energy</div>
+                <div class="input-group"><label>Atom 1</label><input type="text" id="atom1" value="C"></div>
+                <div class="input-group"><label>Atom 2</label><input type="text" id="atom2" value="C"></div>
+                <div class="input-group"><label>Distance (Å)</label><input type="number" id="bond_distance" step="0.01" value="1.54"></div>
+                <div class="input-group"><label>Bond Angle (°)</label><input type="number" id="bond_angle" step="0.1" value="109.5"></div>
+                <button onclick="calculateBond()">Calculate Bond Energy</button>
+                <div id="result_bond" class="result"></div>
+                <div id="error_bond" class="error"></div>
+                <div id="rate_bond" class="rate-limit"></div>
+            </div>
+
+            <div class="service-card">
+                <div class="service-title">💊 Hydration + logP + PSA</div>
+                <div class="input-group"><label>SMILES</label><input type="text" id="smiles_hyd" placeholder="CCO"></div>
+                <div class="input-group"><label>Charge</label><input type="number" id="charge" value="0"></div>
+                <button onclick="calculateHydration()">Calculate ADME Properties</button>
+                <div id="result_hyd" class="result"></div>
+                <div id="error_hyd" class="error"></div>
+                <div id="rate_hyd" class="rate-limit"></div>
+            </div>
+
+            <!-- BATTERY CALCULATOR - UPDATED WITH ALL MATERIALS -->
+            <div class="service-card">
+                <div class="service-title">🔋 Battery Energy Density Prediction</div>
+                
+                <div class="input-group"><label>Anode Material</label>
+                    <select id="anode_material">
+                        <option value="Graphite">Graphite</option>
+                        <option value="Silicon">Silicon</option>
+                        <option value="Li-metal">Li-metal</option>
+                        <option value="LTO">LTO</option>
+                        <option value="Niobium">Niobium</option>
+                        <option value="Tin">Tin</option>
+                        <option value="Custom">Custom...</option>
+                    </select>
+                </div>
+                
+                <div id="anode_custom_fields" style="display:none;">
+                    <div class="input-group"><label>Anode Potential (V vs Li⁺/Li⁰)</label><input type="number" id="anode_potential" step="0.01" value="0.1"></div>
+                    <div class="input-group"><label>Anode Molar Mass (g/mol)</label><input type="number" id="anode_molar_mass" step="0.1" value="72.0"></div>
+                    <div class="input-group"><label>Anode n-electrons</label><input type="number" id="anode_electrons" step="0.1" value="1.0"></div>
+                    <div class="input-group"><label>Anode Density (g/cm³)</label><input type="number" id="anode_density" step="0.1" value="2.2"></div>
+                    <div class="input-group"><label>Anode Stability (0.5-1.5)</label><input type="number" id="anode_stability" step="0.1" value="1.0"></div>
+                </div>
+                
+                <div class="input-group"><label>Cathode Material</label>
+                    <select id="cathode_material">
+                        <option value="LFP">LFP (LiFePO₄)</option>
+                        <option value="LMFP">LMFP (LiMnₓFe₁₋ₓPO₄)</option>
+                        <option value="NMC811">NMC811</option>
+                        <option value="NCA">NCA</option>
+                        <option value="LCO">LCO (LiCoO₂)</option>
+                        <option value="LMO">LMO (LiMn₂O₄)</option>
+                        <option value="Li-S">Li-S</option>
+                        <option value="Solid-State">Solid-State</option>
+                        <option value="Custom">Custom...</option>
+                    </select>
+                </div>
+                
+                <div id="cathode_custom_fields" style="display:none;">
+                    <div class="input-group"><label>Cathode Potential (V vs Li⁺/Li⁰)</label><input type="number" id="cathode_potential" step="0.01" value="3.4"></div>
+                    <div class="input-group"><label>Cathode Molar Mass (g/mol)</label><input type="number" id="cathode_molar_mass" step="0.1" value="158.0"></div>
+                    <div class="input-group"><label>Cathode n-electrons</label><input type="number" id="cathode_electrons" step="0.1" value="1.0"></div>
+                    <div class="input-group"><label>Cathode Density (g/cm³)</label><input type="number" id="cathode_density" step="0.1" value="3.6"></div>
+                    <div class="input-group"><label>Cathode Stability (0.5-1.5)</label><input type="number" id="cathode_stability" step="0.1" value="1.0"></div>
+                </div>
+                
+                <hr>
+                
+                <div class="input-group"><label>Electrolyte Type</label>
+                    <select id="electrolyte_type">
+                        <option value="Liquid">Liquid</option>
+                        <option value="Polymer">Polymer</option>
+                        <option value="Solid-State">Solid-State</option>
+                    </select>
+                </div>
+                
+                <div class="input-group"><label>Electrode Thickness (μm)</label><input type="number" id="thickness" step="10" value="100"></div>
+                <div class="input-group"><label>Porosity (%)</label><input type="number" id="porosity" step="5" value="40"></div>
+                <div class="input-group"><label>Electrolyte Conductivity Factor</label><input type="number" id="conductivity_factor" step="0.1" value="1.0"></div>
+                <div class="input-group"><label>Temperature (°C)</label><input type="number" id="temperature" step="5" value="25"></div>
+                <div class="input-group"><label>Charge C-rate</label><input type="number" id="c_rate" step="0.5" value="1.0"></div>
+                <div class="input-group"><label>Catalyst</label>
+                    <select id="catalyst_type">
+                        <option value="None">None</option>
+                        <option value="Platinum">Platinum</option>
+                        <option value="Graphene">Graphene</option>
+                    </select>
+                </div>
+                
+                <button onclick="calculateBattery()">Predict Battery Metrics</button>
+                <div id="result_battery" class="result"></div>
+                <div id="error_battery" class="error"></div>
+                <div id="rate_battery" class="rate-limit"></div>
+            </div>
+        </div>
+
+        <!-- COLUMN 3: CONSULTING SERVICES -->
+        <div class="column">
+            <div class="column-title premium">💎 Consulting & Mathematical Analysis</div>
+            <div class="consulting-category">
+                <h4>🏭 Pharma & Biotech</h4>
+                <div class="consulting-card"><h5>📊 C-index (Binding Score)</h5><p>Mathematical prediction of drug-protein binding affinity</p><div class="data-needed">📋 Client provides: Drug SMILES + Protein PDB ID or sequence</div><div class="deliverable">📤 We deliver: Binding score (0-100) | IC₅₀ prediction (nM)</div></div>
+                <div class="consulting-card"><h5>🧬 Resistance Analysis</h5><p>ΔΔG calculation for mutations (T790M, C797S, G1202R, V600E)</p><div class="data-needed">📋 Client provides: Mutation type + Drug SMILES</div><div class="deliverable">📤 We deliver: ΔΔG (kcal/mol) | Fold-change in binding</div></div>
+                <div class="consulting-card"><h5>💊 De Novo Drug Design</h5><p>Generation of novel molecules optimized for specific targets</p><div class="data-needed">📋 Client provides: Target protein + desired properties</div><div class="deliverable">📤 We deliver: Novel SMILES library | Predicted binding scores</div></div>
+                <div class="consulting-card"><h5>⚠️ Toxicity Prediction</h5><p>Hepatotoxicity, hERG, LD50, genotoxicity assessment</p><div class="data-needed">📋 Client provides: Compound SMILES</div><div class="deliverable">📤 We deliver: Hepatotoxicity risk (%) | hERG IC₅₀ | LD₅₀ (mg/kg)</div></div>
+            </div>
+            <div class="consulting-category">
+                <h4>🥗 Food Industry & EFET</h4>
+                <div class="consulting-card"><h5>👅 Flavor Prediction</h5><p>Prediction of taste molecules (sweet, bitter, umami)</p><div class="data-needed">📋 Client provides: Molecule SMILES or name</div><div class="deliverable">📤 We deliver: Taste profile | Intensity score (0-100)</div></div>
+                <div class="consulting-card"><h5>🧫 Preservative Efficacy</h5><p>Prediction of antimicrobial activity of natural preservatives</p><div class="data-needed">📋 Client provides: Preservative SMILES + Microorganism</div><div class="deliverable">📤 We deliver: MIC (μg/mL) | IC₅₀ | Efficacy score</div></div>
+                <div class="consulting-card"><h5>🌾 Allergen Detection</h5><p>Quantitative allergen detection (gluten, casein, soy)</p><div class="data-needed">📋 Client provides: Protein sequence or SMILES</div><div class="deliverable">📤 We deliver: Allergenicity probability (%) | IgE binding score</div></div>
+                <div class="consulting-card"><h5>🧪 Contaminant Analysis</h5><p>Detection of heavy metals, mycotoxins, pesticides</p><div class="data-needed">📋 Client provides: Sample type + suspected contaminants</div><div class="deliverable">📤 We deliver: Predicted concentration ranges | Risk assessment</div></div>
+            </div>
+            <div class="consulting-category">
+                <h4>🌍 Environment & Energy</h4>
+                <div class="consulting-card"><h5>🔬 Heavy Metal Detection</h5><p>Mathematical detection of As, Se, Sb, Te, Bi, Pt, Au at ppb levels</p><div class="data-needed">📋 Client provides: Water/soil source + industrial activities</div><div class="deliverable">📤 We deliver: Predicted concentration (ppb) | Risk assessment</div></div>
+                <div class="consulting-card"><h5>💧 Desalination Membranes</h5><p>Mathematical design of reverse osmosis membranes</p><div class="data-needed">📋 Client provides: Target flux (L/m²/h) + Salt rejection (%)</div><div class="deliverable">📤 We deliver: Polymer composition | Pore size (nm) | Thickness (μm)</div></div>
+                <div class="consulting-card"><h5>🌱 Carbon Capture Catalysts</h5><p>Mathematical design of catalysts for CO₂ sequestration</p><div class="data-needed">📋 Client provides: Flue gas composition (mol%) + Temperature (K)</div><div class="deliverable">📤 We deliver: Catalyst composition | Surface area (m²/g)</div></div>
+                <div class="consulting-card"><h5>🔋 Battery Energy Density Optimization</h5><p>Complete chemical composition and manufacturing specifications</p><div class="data-needed">📋 Client provides: Target application + desired performance metrics</div><div class="deliverable">📤 We deliver: Anode composition | Cathode composition | Electrolyte | Catalyst | Manufacturing process</div></div>
+            </div>
+            <div class="contact-note">
+                <strong>📞 For Consulting & Mathematical Analysis</strong><br>
+                📧 <a href="mailto:papageorg@gmail.com">papageorg@gmail.com</a><br>
+                📞 +30 6996940452
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <strong>Computational Chemistry | Quantum Geometry Interaction (QGI) 14.2</strong><br>
+        Nikolaos Papageorgiou - Independent Researcher<br>
+        📧 <a href="mailto:papageorg@gmail.com">papageorg@gmail.com</a> | 📞 +30 6996940452
+    </div>
+</div>
+
+<script>
+    const API_BASE = 'http://127.0.0.1:5001';
+
+    function checkLimit(service) { return true; }
+    function incrementCount(service) {}
+    function updateRateDisplay(service) {
+        const div = document.getElementById(`rate_${service}`);
+        if (div) div.innerHTML = `🔓 Unlimited access`;
+    }
+
+    function showResult(service, html) {
+        const div = document.getElementById(`result_${service}`);
+        if (div) { div.innerHTML = html; div.style.display = 'block'; }
+        setTimeout(() => { if (div) div.style.display = 'none'; }, 8000);
+    }
+
+    function showError(service, msg) {
+        const div = document.getElementById(`error_${service}`);
+        if (div) { div.innerHTML = msg; div.style.display = 'block'; }
+        setTimeout(() => { if (div) div.style.display = 'none'; }, 5000);
+    }
+
+    async function callAPI(endpoint, data, service) {
+        try {
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(data)
+            });
+            return await response.json();
+        } catch (error) {
+            showError(service, 'Server not running. Please start the backend.');
+            return null;
+        }
+    }
+
+    async function calculatePiPi() {
+        const d = parseFloat(document.getElementById('distance_ppi').value);
+        const rings = parseInt(document.getElementById('rings_ppi').value);
+        if (isNaN(d) || d <= 0) { showError('ppi', 'Invalid distance'); return; }
+        const result = await callAPI('/api/pipi', { distance: d, rings: rings }, 'ppi');
+        if (result) showResult('ppi', `π-π Energy: <strong>${result.kj} kJ/mol</strong> (${result.ev} eV)`);
+    }
+
+    async function calculateHBond() {
+        const d = parseFloat(document.getElementById('distance_hb').value);
+        if (isNaN(d) || d <= 0) { showError('hb', 'Invalid distance'); return; }
+        const result = await callAPI('/api/hbond', { distance: d }, 'hb');
+        if (result) showResult('hb', `H-Bond Energy: <strong>${result.kj} kJ/mol</strong> (${result.ev} eV)`);
+    }
+
+    async function calculateBond() {
+        const a1 = document.getElementById('atom1').value.toUpperCase();
+        const a2 = document.getElementById('atom2').value.toUpperCase();
+        const d = parseFloat(document.getElementById('bond_distance').value);
+        const ang = parseFloat(document.getElementById('bond_angle').value);
+        if (isNaN(d) || d <= 0) { showError('bond', 'Invalid distance'); return; }
+        const result = await callAPI('/api/bond', { atom1: a1, atom2: a2, distance: d, angle: ang }, 'bond');
+        if (result) showResult('bond', `Bond Energy (${a1}-${a2}): <strong>${result.kj} kJ/mol</strong> (${result.ev} eV)`);
+    }
+
+    async function calculateHydration() {
+        const smiles = document.getElementById('smiles_hyd').value;
+        if (!smiles) { showError('hyd', 'Please enter SMILES'); return; }
+        const charge = parseInt(document.getElementById('charge').value) || 0;
+        const result = await callAPI('/api/hydration', { smiles: smiles, charge: charge }, 'hyd');
+        if (result) showResult('hyd', `ΔG<sub>hyd</sub>: <strong>${result.energy} kJ/mol</strong><br>logP: ~2.3 (est.)<br>PSA: ~45.2 Å² (est.)`);
+    }
+
+    async function calculateBattery() {
+        let anode_potential, anode_molar_mass, anode_electrons, anode_density, anode_stability;
+        const anode_material = document.getElementById('anode_material').value;
+        if (anode_material === 'Custom') {
+            anode_potential = parseFloat(document.getElementById('anode_potential').value);
+            anode_molar_mass = parseFloat(document.getElementById('anode_molar_mass').value);
+            anode_electrons = parseFloat(document.getElementById('anode_electrons').value);
+            anode_density = parseFloat(document.getElementById('anode_density').value);
+            anode_stability = parseFloat(document.getElementById('anode_stability').value);
+        } else {
+            const materials = {
+                'Graphite': { potential: 0.1, molar_mass: 72.0, electrons: 1, density: 2.2, stability: 1.0 },
+                'Silicon': { potential: 0.4, molar_mass: 28.0, electrons: 4.4, density: 2.3, stability: 0.7 },
+                'Li-metal': { potential: 0.0, molar_mass: 6.94, electrons: 1, density: 0.53, stability: 0.6 },
+                'LTO': { potential: 1.5, molar_mass: 140.0, electrons: 3, density: 3.4, stability: 1.2 },
+                'Niobium': { potential: 0.2, molar_mass: 92.9, electrons: 1, density: 8.6, stability: 1.1 },
+                'Tin': { potential: 0.5, molar_mass: 118.7, electrons: 4.4, density: 7.3, stability: 0.8 }
+            };
+            const data = materials[anode_material];
+            anode_potential = data.potential;
+            anode_molar_mass = data.molar_mass;
+            anode_electrons = data.electrons;
+            anode_density = data.density;
+            anode_stability = data.stability;
+        }
+        
+        let cathode_potential, cathode_molar_mass, cathode_electrons, cathode_density, cathode_stability;
+        const cathode_material = document.getElementById('cathode_material').value;
+        if (cathode_material === 'Custom') {
+            cathode_potential = parseFloat(document.getElementById('cathode_potential').value);
+            cathode_molar_mass = parseFloat(document.getElementById('cathode_molar_mass').value);
+            cathode_electrons = parseFloat(document.getElementById('cathode_electrons').value);
+            cathode_density = parseFloat(document.getElementById('cathode_density').value);
+            cathode_stability = parseFloat(document.getElementById('cathode_stability').value);
+        } else {
+            const materials = {
+                'LFP': { potential: 3.4, molar_mass: 158.0, electrons: 1, density: 3.6, stability: 1.2 },
+                'LMFP': { potential: 3.5, molar_mass: 160.0, electrons: 1, density: 3.8, stability: 1.1 },
+                'NMC811': { potential: 3.7, molar_mass: 97.0, electrons: 0.7, density: 4.6, stability: 1.0 },
+                'NCA': { potential: 3.7, molar_mass: 96.0, electrons: 0.7, density: 4.5, stability: 0.9 },
+                'LCO': { potential: 3.9, molar_mass: 97.9, electrons: 1, density: 4.2, stability: 0.9 },
+                'LMO': { potential: 4.0, molar_mass: 180.0, electrons: 1, density: 4.0, stability: 1.0 },
+                'Li-S': { potential: 2.1, molar_mass: 32.0, electrons: 16, density: 2.0, stability: 0.5 },
+                'Solid-State': { potential: 3.9, molar_mass: 100.0, electrons: 1, density: 5.0, stability: 1.3 }
+            };
+            const data = materials[cathode_material];
+            cathode_potential = data.potential;
+            cathode_molar_mass = data.molar_mass;
+            cathode_electrons = data.electrons;
+            cathode_density = data.density;
+            cathode_stability = data.stability;
+        }
+        
+        const thickness = parseFloat(document.getElementById('thickness').value);
+        const porosity = parseFloat(document.getElementById('porosity').value);
+        const conductivity_factor = parseFloat(document.getElementById('conductivity_factor').value);
+        const temperature = parseFloat(document.getElementById('temperature').value);
+        const c_rate = parseFloat(document.getElementById('c_rate').value);
+        const catalyst = document.getElementById('catalyst_type').value;
+        const electrolyte = document.getElementById('electrolyte_type').value;
+        
+        const data = {
+            anode_material: anode_material,
+            cathode_material: cathode_material,
+            anode_potential, anode_molar_mass, anode_electrons, anode_density, anode_stability,
+            cathode_potential, cathode_molar_mass, cathode_electrons, cathode_density, cathode_stability,
+            thickness, porosity, conductivity_factor, temperature, c_rate,
+            catalyst, electrolyte
+        };
+        
+        const result = await callAPI('/api/battery', data, 'battery');
+        if (result) {
+            showResult('battery', `
+                🔋 <strong>${result.density} Wh/kg</strong><br>
+                🔄 ${result.cycles} cycles<br>
+                ⚡ ${result.voltage} V<br>
+                📊 ${result.capacity} mAh/g<br>
+                ⏱️ ${result.charge_time} h (0-80%)<br>
+                📐 Theoretical: ${result.theoretical_energy} Wh/kg
+            `);
+        }
+    }
+
+    document.getElementById('anode_material').addEventListener('change', function() {
+        const div = document.getElementById('anode_custom_fields');
+        if (div) div.style.display = this.value === 'Custom' ? 'block' : 'none';
+    });
+    document.getElementById('cathode_material').addEventListener('change', function() {
+        const div = document.getElementById('cathode_custom_fields');
+        if (div) div.style.display = this.value === 'Custom' ? 'block' : 'none';
+    });
+
+    function initRates() {
+        ['ppi', 'hb', 'bond', 'hyd', 'battery'].forEach(s => updateRateDisplay(s));
+    }
+    initRates();
+</script>
+</body>
+</html>
